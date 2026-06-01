@@ -5,3 +5,4 @@
 ## Table of contents
 
 ### [Behavioral](behavioral/README.md)
+### [Creational](creational/README.md)
