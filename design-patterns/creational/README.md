@@ -24,7 +24,7 @@ There are two types of Creational patterns:
 ## List of Creational patterns
 
 - [**Abstract Factory**](abstract_factory.md)
-- Builder
+- [**Builder**](builder.md)
 - Factory method
 - Prototype
 - Singleton
