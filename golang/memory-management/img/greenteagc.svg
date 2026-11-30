@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 640" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>Green Tea GC — scan pages, not objects</title>
+  <desc>Animated diagram of the Green Tea garbage collector marking loop: pointers set gray bits on objects, pages are enqueued once in a FIFO work list (a second page can queue behind), and the scanner dequeues a page to scan newly grayed objects in memory order. Scanning an object can find a pointer that grays another object, so the page re-enters the work list: gray minus black is what remains to scan.</desc>
+
+  <rect x="0" y="0" width="980" height="640" fill="#f8faf7"/>
+
+  <text x="40" y="34" font-size="21" font-weight="700" fill="#1d3b2a">Green Tea GC — scan pages, not objects</text>
+  <text x="40" y="58" font-size="12.5" fill="#4d6357">Work list tracks pages (not objects) &#183; two metadata bits per object &#183; FIFO queue &#183; per-span work-stealing queues (Go 1.26)</text>
+
+  <!-- Roots -->
+  <rect x="40" y="80" width="320" height="56" rx="8" fill="#eef4ef" stroke="#2e8b6e" stroke-width="1.5"/>
+  <text x="58" y="103" font-size="13" font-weight="700" fill="#1d3b2a">Roots</text>
+  <text x="58" y="124" font-size="11.5" fill="#4d6357">stacks &#183; globals &#183; heap pointers</text>
+
+  <!-- Pointer lines -->
+  <line x1="150" y1="136" x2="120" y2="224" stroke="#2e8b6e" stroke-width="2.5" stroke-dasharray="6 5">
+    <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.05;0.13;0.18;1" dur="15000ms" repeatCount="indefinite"/>
+  </line>
+  <line x1="250" y1="136" x2="336" y2="224" stroke="#2e8b6e" stroke-width="2.5" stroke-dasharray="6 5">
+    <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.30;0.36;0.42;1" dur="15000ms" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Heap: one page -->
+  <rect x="40" y="180" width="520" height="170" rx="12" fill="#ffffff" stroke="#2e8b6e" stroke-width="2"/>
+  <text x="56" y="203" font-size="12" font-weight="700" fill="#2e8b6e">PAGE A &#8212; 8 KiB span &#183; objects of the same size (&#8804; 512 B)</text>
+
+  <!-- Objects -->
+  <g font-size="11" fill="#4d6357" text-anchor="middle">
+    <rect x="89"  y="224" width="62" height="52" rx="6" fill="#f2f7f3" stroke="#9db8a3" stroke-width="1.5"/><text x="120" y="255">O1</text>
+    <rect x="161" y="224" width="62" height="52" rx="6" fill="#f2f7f3" stroke="#9db8a3" stroke-width="1.5"/><text x="192" y="255">O2</text>
+    <rect x="233" y="224" width="62" height="52" rx="6" fill="#f2f7f3" stroke="#9db8a3" stroke-width="1.5"/><text x="264" y="255">O3</text>
+    <rect x="305" y="224" width="62" height="52" rx="6" fill="#f2f7f3" stroke="#9db8a3" stroke-width="1.5"/><text x="336" y="255">O4</text>
+    <rect x="377" y="224" width="62" height="52" rx="6" fill="#f2f7f3" stroke="#9db8a3" stroke-width="1.5"/><text x="408" y="255">O5</text>
+    <rect x="449" y="224" width="62" height="52" rx="6" fill="#f2f7f3" stroke="#9db8a3" stroke-width="1.5"/><text x="480" y="255">O6</text>
+  </g>
+
+  <!-- Flash highlight around O1 and O4 -->
+  <rect x="85" y="220" width="70" height="60" rx="8" fill="none" stroke="#e0a100" stroke-width="2">
+    <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.10;0.15;0.22;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <rect x="301" y="220" width="70" height="60" rx="8" fill="none" stroke="#e0a100" stroke-width="2">
+    <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.32;0.37;0.44;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <!-- flash around O6 when the scan of O1 finds a pointer to it -->
+  <rect x="445" y="220" width="70" height="60" rx="8" fill="none" stroke="#e0a100" stroke-width="2">
+    <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.60;0.66;0.72;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Gray / black bits -->
+  <rect x="102" y="286" width="16" height="16" rx="3" fill="#e3e8e1" stroke="#9db8a3" stroke-width="1.5">
+    <animate attributeName="fill" values="#e3e8e1;#e3e8e1;#ffd166;#ffd166;#e3e8e1" keyTimes="0;0.12;0.16;0.88;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <rect x="124" y="286" width="16" height="16" rx="3" fill="#e3e8e1" stroke="#9db8a3" stroke-width="1.5">
+    <animate attributeName="fill" values="#e3e8e1;#e3e8e1;#2d2a32;#2d2a32;#e3e8e1" keyTimes="0;0.55;0.60;0.88;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <rect x="318" y="286" width="16" height="16" rx="3" fill="#e3e8e1" stroke="#9db8a3" stroke-width="1.5">
+    <animate attributeName="fill" values="#e3e8e1;#e3e8e1;#ffd166;#ffd166;#e3e8e1" keyTimes="0;0.34;0.38;0.88;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <rect x="340" y="286" width="16" height="16" rx="3" fill="#e3e8e1" stroke="#9db8a3" stroke-width="1.5">
+    <animate attributeName="fill" values="#e3e8e1;#e3e8e1;#2d2a32;#2d2a32;#e3e8e1" keyTimes="0;0.64;0.68;0.88;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <rect x="464" y="286" width="16" height="16" rx="3" fill="#e3e8e1" stroke="#9db8a3" stroke-width="1.5">
+    <animate attributeName="fill" values="#e3e8e1;#e3e8e1;#ffd166;#ffd166;#e3e8e1" keyTimes="0;0.58;0.62;0.88;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <!-- bits for the other objects (idle) -->
+  <g fill="#e3e8e1" stroke="#9db8a3" stroke-width="1.5">
+    <rect x="176" y="286" width="16" height="16" rx="3"/><rect x="196" y="286" width="16" height="16" rx="3"/>
+    <rect x="248" y="286" width="16" height="16" rx="3"/><rect x="268" y="286" width="16" height="16" rx="3"/>
+    <rect x="392" y="286" width="16" height="16" rx="3"/><rect x="412" y="286" width="16" height="16" rx="3"/>
+    <rect x="484" y="286" width="16" height="16" rx="3"/>
+  </g>
+  <!-- G / B letters inside the set bits -->
+  <g font-size="9.5" font-weight="700" text-anchor="middle">
+    <text x="110" y="298" fill="#7a5200">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.14;0.17;0.87;0.91;1" dur="15000ms" repeatCount="indefinite"/>
+      G
+    </text>
+    <text x="132" y="298" fill="#f8faf7">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.56;0.61;0.87;0.91;1" dur="15000ms" repeatCount="indefinite"/>
+      B
+    </text>
+    <text x="326" y="298" fill="#7a5200">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.36;0.39;0.87;0.91;1" dur="15000ms" repeatCount="indefinite"/>
+      G
+    </text>
+    <text x="348" y="298" fill="#f8faf7">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.63;0.68;0.87;0.91;1" dur="15000ms" repeatCount="indefinite"/>
+      B
+    </text>
+    <text x="472" y="298" fill="#7a5200">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.60;0.63;0.87;0.91;1" dur="15000ms" repeatCount="indefinite"/>
+      G
+    </text>
+  </g>
+
+  <!-- Scan band: sweeps the page in memory order while the scanner works -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.50;0.72;0.78;1" dur="15000ms" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;216 0;216 0" keyTimes="0;0.50;0.57;0.64;1" dur="15000ms" repeatCount="indefinite"/>
+    <rect x="85" y="216" width="70" height="106" rx="8" fill="none" stroke="#1d3b2a" stroke-width="2.5"/>
+    <line x1="108" y1="222" x2="108" y2="316" stroke="#1d3b2a" stroke-width="1" opacity="0.3"/>
+    <line x1="132" y1="222" x2="132" y2="316" stroke="#1d3b2a" stroke-width="1" opacity="0.3"/>
+    <line x1="156" y1="222" x2="156" y2="316" stroke="#1d3b2a" stroke-width="1" opacity="0.3"/>
+    <text x="120" y="340" font-size="9.5" fill="#1d3b2a" text-anchor="middle" opacity="0.75">memory order</text>
+  </g>
+
+  <!-- Scanning O1 finds a pointer to O6: the arc lights up, a dot travels, O6 is grayed -->
+  <path d="M150,232 Q310,198 448,232" fill="none" stroke="#e0a100" stroke-width="2" stroke-dasharray="5 4">
+    <animate attributeName="opacity" values="0;0;0.85;0;0" keyTimes="0;0.55;0.58;0.66;1" dur="15000ms" repeatCount="indefinite"/>
+  </path>
+  <circle r="3.5" fill="#e0a100">
+    <animateMotion path="M150,232 Q310,198 448,232" keyPoints="0;0;1;1" keyTimes="0;0.55;0.62;1" calcMode="linear" dur="15000ms" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.54;0.56;0.62;0.66;1" dur="15000ms" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Legend -->
+  <rect x="40" y="368" width="12" height="12" rx="3" fill="#ffd166"/>
+  <text x="58" y="378" font-size="11.5" fill="#4d6357">gray &#8212; queued for scanning</text>
+  <rect x="310" y="368" width="12" height="12" rx="3" fill="#2d2a32"/>
+  <text x="328" y="378" font-size="11.5" fill="#4d6357">black &#8212; scanned</text>
+
+  <!-- Right column: work list -->
+  <text x="600" y="92" font-size="13" font-weight="700" fill="#2e8b6e">Work list &#8212; per-span FIFO queues</text>
+  <rect x="600" y="102" width="340" height="104" rx="10" fill="#ffffff" stroke="#2e8b6e" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <!-- queue box glow at enqueue and re-entry -->
+  <rect x="600" y="102" width="340" height="104" rx="10" fill="none" stroke="#7ee0a8" stroke-width="2.5">
+    <animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.16;0.20;0.32;0.38;0.68;0.72;0.84;0.94;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <!-- empty placeholder (only before the first enqueue) -->
+  <text x="770" y="151" font-size="11.5" fill="#9db8a3" text-anchor="middle">
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.12;0.16;1" dur="15000ms" repeatCount="indefinite"/>
+    queue empty
+  </text>
+  <!-- FIFO slots -->
+  <text x="622" y="117" font-size="9" fill="#9db8a3">head</text>
+  <text x="918" y="117" font-size="9" fill="#9db8a3" text-anchor="end">tail</text>
+  <!-- Page A: enqueued at the head, dequeued for scanning, re-enters at the tail -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0" keyTimes="0;0.14;0.18;0.46;0.50;0.66;0.70;0.96;1" dur="15000ms" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;160 0;160 0" keyTimes="0;0.66;0.70;1" dur="15000ms" repeatCount="indefinite"/>
+    <rect x="615" y="124" width="150" height="44" rx="8" fill="#e8f3e6" stroke="#2e8b6e" stroke-width="1.5"/>
+    <text x="690" y="151" font-size="12.5" font-weight="700" fill="#1d3b2a" text-anchor="middle">Page A</text>
+  </g>
+  <!-- Page B: enqueued behind A, slides to the head when A is dequeued (FIFO) -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.30;0.34;0.96;1" dur="15000ms" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-160 0;-160 0" keyTimes="0;0.52;0.56;1" dur="15000ms" repeatCount="indefinite"/>
+    <rect x="775" y="124" width="150" height="44" rx="8" fill="#f6faf5" stroke="#9db8a3" stroke-width="1.5"/>
+    <text x="850" y="151" font-size="12.5" font-weight="700" fill="#4d6357" text-anchor="middle">Page B</text>
+  </g>
+  <text x="850" y="118" font-size="10.5" font-weight="600" fill="#2e8b6e" text-anchor="middle">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.70;0.73;0.90;0.94;1" dur="15000ms" repeatCount="indefinite"/>
+    &#8635; re-queued
+  </text>
+  <text x="620" y="186" font-size="11" fill="#4d6357">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.26;0.30;0.44;0.48;1" dur="15000ms" repeatCount="indefinite"/>
+    &#8230; more objects gray while it waits (page enqueued once)
+  </text>
+
+  <!-- dequeue arrow: work list -> scanner -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.44;0.47;0.52;0.56;1" dur="15000ms" repeatCount="indefinite"/>
+    <line x1="755" y1="210" x2="755" y2="226" stroke="#2e8b6e" stroke-width="2" stroke-dasharray="4 3"/>
+    <polygon points="751,226 759,226 755,234" fill="#2e8b6e"/>
+    <text x="763" y="225" font-size="9.5" font-weight="600" fill="#2e8b6e">dequeue</text>
+  </g>
+
+  <!-- Right column: scanner -->
+  <text x="600" y="226" font-size="13" font-weight="700" fill="#2e8b6e">Background scanner</text>
+  <rect x="600" y="236" width="340" height="60" rx="10" fill="#1d3b2a"/>
+  <!-- scanner activity glow while scanning -->
+  <rect x="600" y="236" width="340" height="60" rx="10" fill="none" stroke="#7ee0a8" stroke-width="2.5">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.50;0.70;0.76;1" dur="15000ms" repeatCount="indefinite"/>
+  </rect>
+  <text x="618" y="261" font-size="13" font-weight="700" fill="#ffffff">Scanner</text>
+  <text x="618" y="281" font-size="11.5" fill="#b8d4c1">scans the dequeued page in memory order, sets black bits</text>
+  <!-- current page indicator while the scanner works -->
+  <text x="922" y="261" font-size="10.5" font-weight="600" fill="#7ee0a8" text-anchor="end">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.50;0.53;0.66;0.70;1" dur="15000ms" repeatCount="indefinite"/>
+    &#9654; scanning Page A
+  </text>
+  <!-- scanning progress dot -->
+  <circle cx="618" cy="266" r="4" fill="#7ee0a8">
+    <animate attributeName="cx" values="618;618;900;900" keyTimes="0;0.48;0.70;1" dur="15000ms" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.46;0.50;0.70;0.76;1" dur="15000ms" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Right column: rules -->
+  <text x="600" y="330" font-size="13" font-weight="700" fill="#2e8b6e">Design rules</text>
+  <text x="600" y="352" font-size="11.5" fill="#4d6357">&#8226; FIFO &#8212; more grayed objects per dequeue</text>
+  <text x="600" y="372" font-size="11.5" fill="#4d6357">&#8226; A page can re-enter the list; gray &#8722; black = what to scan</text>
+  <text x="600" y="392" font-size="11.5" fill="#4d6357">&#8226; Representative object: cheap scan of single-object page</text>
+
+  <!-- Captions -->
+  <text x="490" y="430" font-size="15" font-weight="600" fill="#1d3b2a" text-anchor="middle">
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.18;0.24;1" dur="15000ms" repeatCount="indefinite"/>
+    1 &#183; Marking finds a pointer &#8594; gray bit set on the object
+  </text>
+  <text x="490" y="430" font-size="15" font-weight="600" fill="#1d3b2a" text-anchor="middle">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.24;0.28;0.44;0.48;1" dur="15000ms" repeatCount="indefinite"/>
+    2 &#183; Page enqueued once &#8212; more objects gray while it waits
+  </text>
+  <text x="490" y="430" font-size="15" font-weight="600" fill="#1d3b2a" text-anchor="middle">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.48;0.52;0.68;0.72;1" dur="15000ms" repeatCount="indefinite"/>
+    3 &#183; Scanner dequeues the page &#8594; scan newly grayed objects
+  </text>
+  <text x="490" y="430" font-size="15" font-weight="600" fill="#1d3b2a" text-anchor="middle">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.72;0.76;0.94;0.98;1" dur="15000ms" repeatCount="indefinite"/>
+    4 &#183; Black bits set &#8594; page may re-enter the work list
+  </text>
+
+  <!-- Phase progress strip -->
+  <g font-size="9.5" font-weight="600" text-anchor="middle">
+    <rect x="338" y="456" width="70" height="18" rx="9" fill="#eef4ef" stroke="#9db8a3" stroke-width="1">
+      <animate attributeName="fill" values="#eef4ef;#2e8b6e;#2e8b6e;#eef4ef;#eef4ef" keyTimes="0;0.02;0.22;0.26;1" dur="15000ms" repeatCount="indefinite"/>
+    </rect>
+    <text x="373" y="468" fill="#4d6357">
+      <animate attributeName="fill" values="#4d6357;#ffffff;#ffffff;#4d6357;#4d6357" keyTimes="0;0.02;0.22;0.26;1" dur="15000ms" repeatCount="indefinite"/>
+      1 mark
+    </text>
+    <rect x="416" y="456" width="70" height="18" rx="9" fill="#eef4ef" stroke="#9db8a3" stroke-width="1">
+      <animate attributeName="fill" values="#eef4ef;#eef4ef;#2e8b6e;#2e8b6e;#eef4ef;#eef4ef" keyTimes="0;0.24;0.27;0.46;0.50;1" dur="15000ms" repeatCount="indefinite"/>
+    </rect>
+    <text x="451" y="468" fill="#4d6357">
+      <animate attributeName="fill" values="#4d6357;#4d6357;#ffffff;#ffffff;#4d6357;#4d6357" keyTimes="0;0.24;0.27;0.46;0.50;1" dur="15000ms" repeatCount="indefinite"/>
+      2 enqueue
+    </text>
+    <rect x="494" y="456" width="70" height="18" rx="9" fill="#eef4ef" stroke="#9db8a3" stroke-width="1">
+      <animate attributeName="fill" values="#eef4ef;#eef4ef;#2e8b6e;#2e8b6e;#eef4ef;#eef4ef" keyTimes="0;0.48;0.51;0.70;0.74;1" dur="15000ms" repeatCount="indefinite"/>
+    </rect>
+    <text x="529" y="468" fill="#4d6357">
+      <animate attributeName="fill" values="#4d6357;#4d6357;#ffffff;#ffffff;#4d6357;#4d6357" keyTimes="0;0.48;0.51;0.70;0.74;1" dur="15000ms" repeatCount="indefinite"/>
+      3 scan
+    </text>
+    <rect x="572" y="456" width="70" height="18" rx="9" fill="#eef4ef" stroke="#9db8a3" stroke-width="1">
+      <animate attributeName="fill" values="#eef4ef;#eef4ef;#2e8b6e;#2e8b6e;#eef4ef;#eef4ef" keyTimes="0;0.72;0.75;0.94;0.98;1" dur="15000ms" repeatCount="indefinite"/>
+    </rect>
+    <text x="607" y="468" fill="#4d6357">
+      <animate attributeName="fill" values="#4d6357;#4d6357;#ffffff;#ffffff;#4d6357;#4d6357" keyTimes="0;0.72;0.75;0.94;0.98;1" dur="15000ms" repeatCount="indefinite"/>
+      4 re-enter
+    </text>
+  </g>
+
+  <text x="40" y="618" font-size="11" fill="#7d9483">Simplified diagram &#183; Go 1.26+ &#183; 8 KiB spans &#183; small objects &#8804; 512 B &#183; SIMD path (AVX-512) in Go 1.26</text>
+</svg>
