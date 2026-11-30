@@ -6,3 +6,4 @@
 
 ### [Behavioral](behavioral/README.md)
 ### [Creational](creational/README.md)
+### [Structural](structural/README.md)
