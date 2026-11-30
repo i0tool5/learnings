@@ -19,3 +19,4 @@ Structural patterns prove to be especially helpful when the construction needs t
 ## List of Structural patterns
 
 - [**Adapter**](adapter.md)
+- [**Bridge**](bridge.md)
