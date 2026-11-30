@@ -21,3 +21,4 @@ Structural patterns prove to be especially helpful when the construction needs t
 - [**Adapter**](adapter.md)
 - [**Bridge**](bridge.md)
 - [**Composite**](composite.md)
+- [**Decorator**](decorator.md)
