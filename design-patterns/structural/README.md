@@ -23,3 +23,4 @@ Structural patterns prove to be especially helpful when the construction needs t
 - [**Composite**](composite.md)
 - [**Decorator**](decorator.md)
 - [**Facade**](facade.md)
+- [**Flyweight**](flyweight.md)
